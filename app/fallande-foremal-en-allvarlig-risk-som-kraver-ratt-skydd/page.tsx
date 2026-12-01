@@ -156,7 +156,7 @@ export default function FallandeForemalPage() {
                 </h2>
                 <p className="text-xl text-gray-600">
                   På Industrinät arbetar vi med att utveckla och installera skyddsnätssystem som 
-                  är anpassade för att fånga upp fallande föremål – små som stora.
+                  är anpassade för att fånga upp <Link href="/nat_fallandeforemal" className="text-orange-500 hover:text-orange-600 underline">fallande föremål</Link> – små som stora.
                 </p>
               </div>
             </div>

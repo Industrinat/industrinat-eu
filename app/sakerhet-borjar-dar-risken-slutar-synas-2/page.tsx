@@ -22,7 +22,7 @@ export default function SakerhetBorjarPage() {
               🔒 Säkerhet börjar där risken slutar synas
             </h1>
             <p className="text-xl text-gray-600">
-              Vi har precis varit på en skola och installerat skydd mot fallande föremål – 
+              Vi har precis varit på en skola och installerat <Link href="/nat_fallandeforemal" className="text-orange-500 hover:text-orange-600 underline">skydd mot fallande föremål</Link> – 
               en typ av risk som många inte tänker på, men som finns överallt i våra offentliga miljöer.
             </p>
           </div>

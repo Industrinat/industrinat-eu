@@ -11,24 +11,28 @@ export const metadata = generatePageMetadata({
 const guides = [
   {
     title: 'EN1263-1 förklarad',
+    href: '/fallskyddsnat',
     description: 'Europastandarden för fallskyddsnät – vad den innebär och varför den är viktig.',
     category: 'Certifiering',
     icon: Shield,
   },
   {
     title: 'EN1263-2 förklarad',
+    href: '/fallskyddsnat',
     description: 'Krav på montering och användning av fallskyddsnät enligt europastandard.',
     category: 'Certifiering',
     icon: Shield,
   },
   {
     title: 'Välja rätt skyddsnät',
+    href: '/skyddsnat',
     description: 'Guide för att välja rätt typ av nät baserat på användningsområde och krav.',
     category: 'Guide',
     icon: BookOpen,
   },
   {
     title: 'Installation av fallskyddsnät',
+    href: '/installation',
     description: 'Översikt av installationsprocessen och vad som krävs för en säker montering.',
     category: 'Guide',
     icon: FileText,
@@ -54,7 +58,11 @@ const faq = [
   },
   {
     question: 'Vad är skillnaden mellan fallskyddsnät och nät mot fallande föremål?',
-    answer: 'Fallskyddsnät är konstruerade för att fånga upp personer vid fall, medan nät mot fallande föremål skyddar området under arbetsplatsen från fallande verktyg och material.',
+    answer: (
+      <>
+        <Link href="/fallskyddsnat" className="text-orange-500 hover:text-orange-600 underline">Fallskyddsnät</Link> är konstruerade för att fånga upp personer vid fall, medan <Link href="/nat_fallandeforemal" className="text-orange-500 hover:text-orange-600 underline">nät mot fallande föremål</Link> skyddar området under arbetsplatsen från fallande verktyg och material.
+      </>
+    ),
   },
   {
     question: 'Hur länge håller ett skyddsnät?',
@@ -92,20 +100,32 @@ export default function KunskapsbankPage() {
             Guider & Artiklar
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {guides.map((guide) => (
-              <div key={guide.title} className="bg-gray-50 rounded-lg p-6 hover:shadow-lg transition-shadow group cursor-pointer">
-                <div className="flex items-start justify-between mb-4">
-                  <guide.icon className="w-10 h-10 text-orange-500" />
-                  <span className="text-xs font-medium text-gray-500 bg-gray-200 px-2 py-1 rounded">
-                    {guide.category}
-                  </span>
+            {guides.map((guide) => {
+              const cardClass = "bg-gray-50 rounded-lg p-6 hover:shadow-lg transition-shadow group cursor-pointer";
+              const card = (
+                <>
+                  <div className="flex items-start justify-between mb-4">
+                    <guide.icon className="w-10 h-10 text-orange-500" />
+                    <span className="text-xs font-medium text-gray-500 bg-gray-200 px-2 py-1 rounded">
+                      {guide.category}
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-orange-500 transition-colors">
+                    {guide.title}
+                  </h3>
+                  <p className="text-gray-600">{guide.description}</p>
+                </>
+              );
+              return guide.href ? (
+                <Link key={guide.title} href={guide.href} className={`block ${cardClass}`}>
+                  {card}
+                </Link>
+              ) : (
+                <div key={guide.title} className={cardClass}>
+                  {card}
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-orange-500 transition-colors">
-                  {guide.title}
-                </h3>
-                <p className="text-gray-600">{guide.description}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
