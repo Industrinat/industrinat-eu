@@ -85,7 +85,7 @@ export default function HeroKenBurns() {
               Kontakta oss
             </a>
             <a
-              href="/products"
+              href="/skyddsnat"
               className="inline-block bg-white/20 hover:bg-white/30 text-white font-semibold px-8 py-4 rounded-lg transition-colors border border-white/50"
             >
               Våra produkter

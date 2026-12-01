@@ -55,7 +55,7 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-4">Snabblänkar</h4>
             <ul className="space-y-2">
-              <li><Link href="/skyddsnat-som-haller" className="text-gray-300 hover:text-white transition-colors">Produkter</Link></li>
+              <li><Link href="/skyddsnat" className="text-gray-300 hover:text-white transition-colors">Produkter</Link></li>
               <li><Link href="/installation" className="text-gray-300 hover:text-white transition-colors">Installation</Link></li>
               <li><Link href="/omoss" className="text-gray-300 hover:text-white transition-colors">Om oss</Link></li>
               <li><Link href="/referenser" className="text-gray-300 hover:text-white transition-colors">Referenser</Link></li>
@@ -70,7 +70,7 @@ export default function Footer() {
               <li><Link href="/gdpr" className="text-gray-300 hover:text-white transition-colors">Integritetspolicy</Link></li>
               <li><Link href="/terms-conditions" className="text-gray-300 hover:text-white transition-colors">Villkor</Link></li>
               <li><Link href="/miljo" className="text-gray-300 hover:text-white transition-colors">Miljö & HSE</Link></li>
-              <li><Link href="/certifikat_utbildningar" className="text-gray-300 hover:text-white transition-colors">Certifieringar</Link></li>
+              <li><Link href="/utbildning" className="text-gray-300 hover:text-white transition-colors">Certifieringar</Link></li>
             </ul>
           </div>
         </div>

@@ -14,7 +14,7 @@ const services = [
   {
     title: 'Skyddsnät',
     description: 'Fallskyddsnät, fågelskyddsnät, finmaskiga nät och specialanpassade lösningar för industrin.',
-    href: '/skyddsnat-som-haller',
+    href: '/skyddsnat',
     icon: Shield,
   },
   {
