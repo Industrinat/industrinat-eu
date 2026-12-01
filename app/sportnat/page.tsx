@@ -83,7 +83,7 @@ export default function SportnatPage() {
               <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Sportnät</h1>
               <p className="text-xl text-gray-600 mb-8">
                 Bollstoppsnät, rangenät och klätternät för alla typer av sportanläggningar. 
-                Från golfrange till fotbollsplaner och lekplatser.
+                Från <Link href="/fallskyddsnat-pa-for-golf" className="text-orange-500 hover:text-orange-600 underline">golfrange</Link> till fotbollsplaner och lekplatser.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link 
@@ -288,6 +288,17 @@ export default function SportnatPage() {
               <Phone className="w-5 h-5" />
               031-788 45 12
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Breadcrumb/Navigation */}
+      <section className="py-8 bg-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap gap-4 text-sm">
+            <Link href="/skyddsnat" className="text-orange-600 hover:text-orange-700">
+              ← Alla skyddsnät
+            </Link>
           </div>
         </div>
       </section>
