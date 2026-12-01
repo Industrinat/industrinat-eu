@@ -47,10 +47,10 @@ const navigation = [
     children: [
       { name: 'Om oss', href: '/omoss' },
       { name: 'Referenser', href: '/referenser' },
-      { name: 'Certifiering', href: '/certifikat_utbildningar' },
+      { name: 'Certifiering', href: '/utbildning' },
       { name: 'Miljö & HSE', href: '/miljo' },
       { name: 'Kunskapsbank', href: '/kunskapsbank' },
-      { name: 'Nyheter', href: '/nyheter' },
+      { name: 'Nyheter', href: '/aktuellt' },
     ],
   },
   { name: 'Kontakt', href: '/kontakt' },
