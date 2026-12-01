@@ -84,7 +84,7 @@ export default function UtbildningarPage() {
             Vår kompetens
           </h2>
           <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
-            Alla montörer genomgår kontinuerlig utbildning för att garantera säkra installationer.
+            Alla montörer genomgår kontinuerlig utbildning för att garantera säkra <Link href="/installation" className="text-orange-500 hover:text-orange-600 underline">installationer</Link>.
           </p>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {teamCertifications.map((cert) => (
@@ -128,7 +128,7 @@ export default function UtbildningarPage() {
                 Workshop: EN1263-1 & EN1263-2
               </h2>
               <p className="text-lg text-gray-600 mb-6">
-                Intensiv workshop i europastandarden för fallskyddsnät. Välj mellan 
+                Intensiv workshop i europastandarden för <Link href="/fallskyddsnat" className="text-orange-500 hover:text-orange-600 underline">fallskyddsnät</Link>. Välj mellan 
                 tillämpning för fallande människor eller fallande föremål.
               </p>
               <ul className="space-y-3 mb-8">

@@ -54,7 +54,7 @@ export default function SAFTPage() {
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl mb-8">
             En komplett tjänst som täcker hela livscykeln för era skyddsnät – 
-            från installation till återbruk.
+            från <Link href="/installation" className="text-orange-500 hover:text-orange-600 underline">installation</Link> till återbruk.
           </p>
           <a href="tel:+46317884512" className="inline-flex items-center gap-2 bg-orange-500 text-white font-semibold px-8 py-4 rounded-lg hover:bg-orange-600 transition-colors">
             <Phone className="w-5 h-5" />
