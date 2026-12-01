@@ -220,8 +220,8 @@ export default function FallskyddsnatPage() {
                     inom EU och Sverige.
                   </p>
                   <p className="mt-3">
-                    EN1263-1 specificerar krav på material, hållfasthet och maskstorlek. EN1263-2 reglerar 
-                    installation, användning och besiktning. Tillsammans säkerställer dessa standarder 
+                    EN1263-1 specificerar krav på material, hållfasthet och maskstorlek. EN1263-2 reglerar{' '}
+                    <Link href="/installation" className="text-orange-500 hover:text-orange-600 underline">installation</Link>, användning och <Link href="/saft" className="text-orange-500 hover:text-orange-600 underline">besiktning</Link>. Tillsammans säkerställer dessa standarder 
                     att fallskyddsnät ger maximalt skydd på arbetsplatsen.
                   </p>
                 </div>
@@ -231,7 +231,7 @@ export default function FallskyddsnatPage() {
                   <p>
                     På byggarbetsplatser används fallskyddsnät ofta i kombination med byggställningar. 
                     Nätet monteras horisontellt under arbetsytan eller vertikalt som sidoskydd. Detta 
-                    ger ett komplett skydd mot både personfall och fallande föremål.
+                    ger ett komplett skydd mot både personfall och <Link href="/nat_fallandeforemal" className="text-orange-500 hover:text-orange-600 underline">fallande föremål</Link>.
                   </p>
                   <p className="mt-3">
                     För byggställningar rekommenderar vi nät med 45mm maska som fångar upp både personer 
@@ -270,7 +270,7 @@ export default function FallskyddsnatPage() {
                   <p className="mt-3">
                     Vid större beställningar erbjuder vi volymrabatt. Använd priskalkylatorn ovan för 
                     att få ett exakt budgetpris baserat på dina mått. Vi offererar alltid fast pris 
-                    inklusive tillbehör och kan inkludera installation om så önskas.
+                    inklusive <Link href="/tillbehor" className="text-orange-500 hover:text-orange-600 underline">tillbehör</Link> och kan inkludera installation om så önskas.
                   </p>
                 </div>
 

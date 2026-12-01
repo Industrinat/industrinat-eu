@@ -222,7 +222,7 @@ export default function SkyddsnatPage() {
                     byggställningar för att skydda både arbetare och förbipasserande.
                   </p>
                   <p className="mt-3">
-                    <strong>Fågelskyddsnät</strong> håller fåglar borta från fasader, tak, balkonger och 
+                    <Link href="/fagelskyddsnat" className="text-orange-500 hover:text-orange-600 underline"><strong>Fågelskyddsnät</strong></Link> håller fåglar borta från fasader, tak, balkonger och 
                     produktionsmiljöer. De är diskreta, hållbara och hindrar fåglar från att bygga bon 
                     eller orsaka skador utan att skada djuren.
                   </p>
@@ -262,11 +262,11 @@ export default function SkyddsnatPage() {
                   <h3 className="text-xl font-semibold text-gray-900 mb-3">Installation och service</h3>
                   <p>
                     Korrekt installation är avgörande för att skyddsnätet ska fungera som avsett. Vi erbjuder 
-                    professionell installation i hela Sverige med priser från 600 kr per timme. Våra montörer 
+                    professionell <Link href="/installation" className="text-orange-500 hover:text-orange-600 underline">installation</Link> i hela Sverige med priser från 600 kr per timme. Våra montörer 
                     har gedigen erfarenhet och säkerställer att nätet monteras enligt gällande föreskrifter.
                   </p>
                   <p className="mt-3">
-                    Vi erbjuder även SAFT (Safety Net as a Service) – en komplett tjänst som inkluderar 
+                    Vi erbjuder även <Link href="/saft" className="text-orange-500 hover:text-orange-600 underline">SAFT</Link> (Safety Net as a Service) – en komplett tjänst som inkluderar 
                     installation, besiktning, certifiering, demontering och återbruk av skyddsnät.
                   </p>
                 </div>

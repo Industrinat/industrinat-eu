@@ -252,6 +252,17 @@ export default function FallandeforemalPage() {
           </div>
         </div>
       </section>
+
+      {/* Breadcrumb/Navigation */}
+      <section className="py-8 bg-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap gap-4 text-sm">
+            <Link href="/skyddsnat" className="text-orange-600 hover:text-orange-700">
+              ← Alla skyddsnät
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
