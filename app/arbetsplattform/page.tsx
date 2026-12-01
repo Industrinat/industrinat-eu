@@ -45,7 +45,7 @@ const features = [
 
 const subPages = [
   { title: 'Plattformsstege', href: '/plattformsstege', description: 'Kompakta stegar med bred plattform' },
-  { title: 'Mobila arbetsplattformar', href: '/mobila-plattformar', description: 'Flyttbara lösningar på hjul' },
+  { title: 'Mobila arbetsplattformar', href: '/mobila-arbetsplattformar', description: 'Flyttbara lösningar på hjul' },
 ];
 
 const galleryImages = [

@@ -35,6 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${item.title} | Industrinät`,
     description: item.excerpt || '',
+    alternates: {
+      canonical: `https://industrinat.se/aktuellt/${slug}`,
+    },
     openGraph: {
       title: item.title,
       description: item.excerpt || '',
