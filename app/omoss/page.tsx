@@ -50,7 +50,7 @@ export default function OmOssPage() {
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl">
             Industrinät Nordiska Nätlösningar är ett familjeföretag i Västsverige. 
-            Vi levererar skyddsnät, installation och rådgivning till företag i hela Norden.
+            Vi levererar skyddsnät, <Link href="/installation" className="text-orange-500 hover:text-orange-600 underline">installation</Link> och rådgivning till företag i hela Norden.
           </p>
         </div>
       </section>
@@ -84,7 +84,7 @@ export default function OmOssPage() {
                 <p>
                   Vi är stolta över att tillhandahålla en bred portfölj av produkter och tjänster 
                   till företag över hela Norden. Vårt erbjudande inkluderar skräddarsydda lösningar 
-                  som installation, regelbundna besiktningar och expertkonsultationer.
+                  som installation, regelbundna <Link href="/saft" className="text-orange-500 hover:text-orange-600 underline">besiktningar</Link> och expertkonsultationer.
                 </p>
                 <p>
                   Säkerhet är vår främsta prioritet. Vi samarbetar uteslutande med certifierade, 
@@ -161,7 +161,7 @@ export default function OmOssPage() {
           </h2>
           <p className="text-gray-400 mb-8 max-w-2xl mx-auto">
             Kontakta oss för fri rådgivning. Vi hjälper er med allt från installation 
-            till besiktning och utbildning.
+            till besiktning och <Link href="/utbildning" className="text-orange-500 hover:text-orange-600 underline">utbildning</Link>.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link

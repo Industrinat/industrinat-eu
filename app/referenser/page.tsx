@@ -184,7 +184,7 @@ export default function ReferenserPage() {
           </h2>
           <p className="text-gray-400 mb-8 max-w-2xl mx-auto">
             Kontakta oss för att diskutera ert projekt. Vi hjälper er från 
-            planering till färdig installation.
+            planering till <Link href="/installation" className="text-orange-500 hover:text-orange-600 underline">färdig installation</Link>.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link

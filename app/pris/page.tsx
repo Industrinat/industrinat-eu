@@ -13,10 +13,10 @@ const priceCategories = [
     title: 'Skyddsnät',
     description: 'Pris beror på typ, storlek och maskstorlek',
     items: [
-      'Fallskyddsnät från 45 kr/m²',
-      'Nät mot fallande föremål från 55 kr/m²',
-      'Finmaskiga nät från 65 kr/m²',
-      'Fågelskyddsnät från 25 kr/m²',
+      <><Link href="/fallskyddsnat" className="text-orange-500 hover:text-orange-600 underline">Fallskyddsnät</Link> från 45 kr/m²</>,
+      <><Link href="/nat_fallandeforemal" className="text-orange-500 hover:text-orange-600 underline">Nät mot fallande föremål</Link> från 55 kr/m²</>,
+      <><Link href="/finmaskigtnat" className="text-orange-500 hover:text-orange-600 underline">Finmaskiga nät</Link> från 65 kr/m²</>,
+      <><Link href="/fagelskyddsnat" className="text-orange-500 hover:text-orange-600 underline">Fågelskyddsnät</Link> från 25 kr/m²</>,
     ],
     icon: Package,
   },
@@ -24,7 +24,7 @@ const priceCategories = [
     title: 'Installation',
     description: 'Timpris för montering och installation',
     items: [
-      'Installationstjänster från 600 kr/h',
+      <><Link href="/installation" className="text-orange-500 hover:text-orange-600 underline">Installationstjänster</Link> från 600 kr/h</>,
       'Rope access-montör från 850 kr/h',
       'Skylift ingår vid behov',
       'Resekostnad tillkommer',
@@ -35,7 +35,7 @@ const priceCategories = [
     title: 'Tillbehör',
     description: 'Infästning och kompletterande produkter',
     items: [
-      'Karbinhakar från 35 kr/st',
+      <><Link href="/tillbehor" className="text-orange-500 hover:text-orange-600 underline">Karbinhakar</Link> från 35 kr/st</>,
       'Expanderbyglar från 25 kr/st',
       'Rep och linor från 15 kr/m',
       'Specialbeslag på förfrågan',
