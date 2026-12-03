@@ -36,7 +36,7 @@ export default async function AktuelltPage() {
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {news.map((item) => (
+            {news.map((item, index) => (
               <Link
                 key={item.id}
                 href={`/aktuellt/${item.slug}`}
@@ -48,6 +48,8 @@ export default async function AktuelltPage() {
                     <img
                       src={item.image}
                       alt={item.title}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
                       className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (

@@ -39,6 +39,7 @@ export default function HeroKenBurns() {
           fill
           className="object-cover"
           priority
+          fetchPriority="high"
           sizes="(max-width: 768px) 100vw, 0px"
           quality={70}
         />
@@ -60,6 +61,7 @@ export default function HeroKenBurns() {
               className={`object-cover ${index === currentIndex ? animations[index] : ''}`}
               priority={index === 0}
               loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : undefined}
               sizes="(max-width: 768px) 0px, (max-width: 1200px) 100vw, 1920px"
               quality={75}
             />
