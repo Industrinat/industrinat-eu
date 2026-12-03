@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  title: "Industrinät - Fallskyddsnät som räddar liv",
+  title: "Industrinät – Skyddsnät, installation och besiktning",
   description: "Skyddsnät, fallskyddsnät, installation och rådgivning för industrin. Certifierade enligt EN1263-1. Levererar till hela Norden.",
   icons: {
     icon: '/favicon.png',

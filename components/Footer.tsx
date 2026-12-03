@@ -11,7 +11,7 @@ export default function Footer() {
               Industrinät
             </h3>
             <p className="text-gray-400 mb-6">
-              Fallskyddsnät som räddar liv. Skyddsnät, installation och rådgivning för industrin sedan 2013.
+              Skyddsnät som räddar liv. Skyddsnät, installation och rådgivning för industrin sedan 2013.
             </p>
             <div className="text-gray-400 space-y-4 text-sm">
               <div>
@@ -56,6 +56,7 @@ export default function Footer() {
             <h4 className="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-4">Snabblänkar</h4>
             <ul className="space-y-2">
               <li><Link href="/skyddsnat" className="text-gray-300 hover:text-white transition-colors">Produkter</Link></li>
+              <li><Link href="/fallskyddsnat" className="text-gray-300 hover:text-white transition-colors">Fallskyddsnät</Link></li>
               <li><Link href="/installation" className="text-gray-300 hover:text-white transition-colors">Installation</Link></li>
               <li><Link href="/omoss" className="text-gray-300 hover:text-white transition-colors">Om oss</Link></li>
               <li><Link href="/referenser" className="text-gray-300 hover:text-white transition-colors">Referenser</Link></li>
