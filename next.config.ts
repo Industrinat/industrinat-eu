@@ -15,6 +15,25 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // ============================================
+      // www -> utan www (2026-12-03). Villkoret på värdnamnet gör att
+      // adressen utan www aldrig matchar, så ingen slinga kan uppstå.
+      // Sökväg och frågesträng följer med.
+      // ============================================
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.industrinat.se' }],
+        destination: 'https://industrinat.se/:path*',
+        permanent: true,
+      },
+
+      // /nat var en äldre dubblett av /skyddsnat (2026-12-03)
+      {
+        source: '/nat',
+        destination: '/skyddsnat',
+        permanent: true,
+      },
+
+      // ============================================
       // Befintliga redirects - gamla WordPress-URLs
       // ============================================
       {
@@ -95,7 +114,7 @@ const nextConfig: NextConfig = {
       // ============================================
       {
         source: '/product/skyddsnat',
-        destination: '/nat',
+        destination: '/skyddsnat',
         permanent: true,
       },
       {
@@ -115,17 +134,17 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/produkter',
-        destination: '/nat',
+        destination: '/skyddsnat',
         permanent: true,
       },
       {
         source: '/produkter/',
-        destination: '/nat',
+        destination: '/skyddsnat',
         permanent: true,
       },
       {
         source: '/produktoversikt',
-        destination: '/nat',
+        destination: '/skyddsnat',
         permanent: true,
       },
       
