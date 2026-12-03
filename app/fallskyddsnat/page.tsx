@@ -8,7 +8,7 @@ import { START_FEE, PRICE_NOTE, formatSek } from '@/lib/net-pricing';
 
 export const metadata = generatePageMetadata({
   title: 'Fallskyddsnät som räddar liv - Industrinät',
-  description: 'Fallskyddsnät certifierade enligt EN1263-1. Kollektivt fallskydd för bygg och industri.',
+  description: 'Fallskyddsnät enligt EN 1263-1 från 66 kr/kvm. System S och U, måttanpassade, dubbel UV-behandling. Installation och besiktning i hela Norden.',
   path: '/fallskyddsnat',
 });
 
@@ -24,12 +24,73 @@ const datasheets = [
   { name: 'Datablad I1510', url: '/dokument/datablad-i1510.pdf' },
 ];
 
-const faqs = [
-  { question: 'Vad är skillnaden mellan 45mm och 100mm maska?', answer: '45mm maska fångar upp både personer och mindre föremål, medan 100mm maska är avsedd främst för personfall.' },
-  { question: 'Behöver jag utbildning för att använda fallskyddsnät?', answer: 'Nej, fallskyddsnät är ett kollektivt skydd som inte kräver kompetens hos användaren.' },
-  { question: 'Hur ofta ska fallskyddsnät besiktigas?', answer: 'Fallskyddsnät bör besiktigas regelbundet enligt EN1263-2.' },
-  { question: 'Vilka färger finns?', answer: 'Våra fallskyddsnät finns i svart, röd, vit, blå och grön.' },
+// Ett svar är en lista av textbitar. En bit kan vara en länk. Sidan visar
+// bitarna med länkar, den strukturerade datan får samma text utan länkar.
+type AnswerPart = string | { text: string; href: string };
+
+const faqs: { question: string; answer: AnswerPart[] }[] = [
+  {
+    question: 'Vad kostar fallskyddsnät?',
+    answer: ['Från 66 kr per kvm för nät med 100 mm maska, 99 kr för 60 mm och 123 kr för 45 mm. Flamskyddat nät kostar 200 kr per kvm. Priserna är budgetpriser exklusive moms. Startkostnad 1 000 kr per beställning och frakt tillkommer.'],
+  },
+  {
+    question: 'Vad innebär EN 1263-1 och EN 1263-2?',
+    answer: ['EN 1263-1 gäller själva nätet: material och provning. EN 1263-2 gäller hur nätet monteras och används.'],
+  },
+  {
+    question: 'Vad är skillnaden mellan system S och system U?',
+    answer: ['Det finns två huvudsakliga system. System S är nedfallsnät som fångar den som faller. System U är sidoskydd.'],
+  },
+  {
+    question: 'Vem får montera och besiktiga fallskyddsnät?',
+    answer: [
+      'Enligt Arbetsmiljöverket ska fallskyddsnät monteras och besiktigas av ett företag med särskild kunskap om fallskyddsnät. Industrinät utför ',
+      { text: 'installation', href: '/installation' },
+      ', demontering och ',
+      { text: 'besiktning', href: '/saft' },
+      ' i hela Norden.',
+    ],
+  },
+  {
+    question: 'Hur länge gäller certifieringen?',
+    answer: ['Ett nät kan certifieras 1 + 3 år enligt EN 1263-1. Beroende på användningsområde kan nätet i vissa fall besiktigas vidare genom okulär besiktning.'],
+  },
+  {
+    question: 'Vad påverkar nätets livslängd?',
+    answer: ['Det är UV-ljus som påverkar näten, mer än väder och vind. Alla Industrinäts nät har dubbel UV-behandling för varaktig användning utomhus.'],
+  },
+  {
+    question: 'Hur monteras fallskyddsnät?',
+    answer: ['System S monteras normalt med klassat rep på 30 kN. System U monteras med rep på 7,5–15 kN och är också lämpligt att montera med ett vajersystem och kompletterande schacklar eller karbinhakar.'],
+  },
+  {
+    question: 'Hur högt över nätet får man arbeta?',
+    answer: ['Nätet är testat för fall från 7 meter med en vikt på 100 kg. Arbete ska ändå inte ske mer än 6 meter över ett horisontellt placerat nät. Tänk också på fri svikt under nätet: ett nedfallsnät i system S tar upp kraften genom att svikta.'],
+  },
+  {
+    question: 'Kan man hyra fallskyddsnät?',
+    answer: ['Ja, Industrinät hyr ut nät per projekt. Eftersom varje fallskyddsnät anpassas efter förutsättningarna på plats fungerar det inte med dagshyra.'],
+  },
+  {
+    question: 'Vilka dimensioner finns?',
+    answer: [
+      'Fallskyddsnät har alltid 5 mm garn och maskan 45, 60 eller 100 mm. Behövs tätare nät kompletteras fallskyddsnätet med ',
+      { text: 'finmaskigt nät', href: '/finmaskigtnat' },
+      ', till exempel 2,3 mm garn med 20 mm maska. Läs mer om ',
+      { text: 'nät för fallande föremål', href: '/nat_fallandeforemal' },
+      '.',
+    ],
+  },
+  {
+    question: 'Vilka färger finns?',
+    answer: ['Svart, vit, röd, grön och blå. Tillgången varierar mellan fabrikerna. Vissa varianter finns också med flamskyddsklass, till exempel M1 och B1.'],
+  },
+  { question: 'Vad är skillnaden mellan 45mm och 100mm maska?', answer: ['45mm maska fångar upp både personer och mindre föremål, medan 100mm maska är avsedd främst för personfall.'] },
+  { question: 'Behöver jag utbildning för att använda fallskyddsnät?', answer: ['Nej, fallskyddsnät är ett kollektivt skydd som inte kräver kompetens hos användaren.'] },
 ];
+
+const answerText = (answer: AnswerPart[]) =>
+  answer.map((part) => (typeof part === 'string' ? part : part.text)).join('');
 
 // Byggs från samma lista som visas, så att datan alltid stämmer med sidan
 const faqSchema = {
@@ -38,7 +99,7 @@ const faqSchema = {
   mainEntity: faqs.map((faq) => ({
     '@type': 'Question',
     name: faq.question,
-    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    acceptedAnswer: { '@type': 'Answer', text: answerText(faq.answer) },
   })),
 };
 
@@ -179,7 +240,17 @@ export default function FallskyddsnatPage() {
                   </svg>
                 </summary>
                 <div className="px-6 pb-4">
-                  <p className="text-gray-600">{faq.answer}</p>
+                  <p className="text-gray-600">
+                    {faq.answer.map((part, i) =>
+                      typeof part === 'string' ? (
+                        part
+                      ) : (
+                        <Link key={i} href={part.href} className="text-orange-500 hover:text-orange-600 underline">
+                          {part.text}
+                        </Link>
+                      )
+                    )}
+                  </p>
                 </div>
               </details>
             ))}
