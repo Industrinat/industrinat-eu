@@ -7,7 +7,7 @@ import { generatePageMetadata } from '@/lib/metadata';
 import { START_FEE, PRICE_NOTE, formatSek } from '@/lib/net-pricing';
 
 export const metadata = generatePageMetadata({
-  title: 'Fallskyddsnät som räddar liv - Industrinät',
+  title: 'Fallskyddsnät – nät, montering och besiktning | Industrinät',
   description: 'Fallskyddsnät enligt EN 1263-1 från 66 kr/kvm. System S och U, måttanpassade, dubbel UV-behandling. Installation och besiktning i hela Norden.',
   path: '/fallskyddsnat',
 });
@@ -28,6 +28,9 @@ const datasheets = [
 // bitarna med länkar, den strukturerade datan får samma text utan länkar.
 type AnswerPart = string | { text: string; href: string };
 
+const AV_FALLRISK_URL =
+  'https://www.av.se/produktion-industri-och-logistik/bygg/arbetsmiljorisker-vid-byggnads--och-anlaggningsarbete/arbete-med-fallrisk/';
+
 const faqs: { question: string; answer: AnswerPart[] }[] = [
   {
     question: 'Vad kostar fallskyddsnät?',
@@ -44,7 +47,8 @@ const faqs: { question: string; answer: AnswerPart[] }[] = [
   {
     question: 'Vem får montera och besiktiga fallskyddsnät?',
     answer: [
-      'Enligt Arbetsmiljöverket ska fallskyddsnät monteras och besiktigas av ett företag med särskild kunskap om fallskyddsnät. Industrinät utför ',
+      { text: 'Arbetsmiljöverket', href: AV_FALLRISK_URL },
+      ' kräver att personal med särskild kunskap om skyddsnät har överinseende över monteringen. Industrinät utför ',
       { text: 'installation', href: '/installation' },
       ', demontering och ',
       { text: 'besiktning', href: '/saft' },
@@ -86,7 +90,7 @@ const faqs: { question: string; answer: AnswerPart[] }[] = [
     answer: ['Svart, vit, röd, grön och blå. Tillgången varierar mellan fabrikerna. Vissa varianter finns också med flamskyddsklass, till exempel M1 och B1.'],
   },
   { question: 'Vad är skillnaden mellan 45mm och 100mm maska?', answer: ['45mm maska fångar upp både personer och mindre föremål, medan 100mm maska är avsedd främst för personfall.'] },
-  { question: 'Behöver jag utbildning för att använda fallskyddsnät?', answer: ['Nej, fallskyddsnät är ett kollektivt skydd som inte kräver kompetens hos användaren.'] },
+  { question: 'Behöver jag utbildning för att använda fallskyddsnät?', answer: ['Den som arbetar ovanför nätet behöver ingen särskild utbildning för själva nätet, eftersom det är ett kollektivt skydd. Monteringen kräver däremot särskild kunskap om skyddsnät.'] },
 ];
 
 const answerText = (answer: AnswerPart[]) =>
@@ -153,6 +157,8 @@ export default function FallskyddsnatPage() {
                 alt="Fallskyddsnät installerat i industrilokal"
                 fill
                 className="object-cover"
+                priority
+                fetchPriority="high"
               />
             </div>
           </div>
@@ -173,6 +179,32 @@ export default function FallskyddsnatPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Montering och besiktning */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-gray-900 mb-8">Montering och besiktning av fallskyddsnät</h2>
+          <p className="text-gray-600 max-w-3xl">
+            Ett fallskyddsnät skyddar bara om det är rätt monterat. Industrinät levererar näten och monterar,
+            besiktigar och demonterar dem i hela Norden. Vi arbetar enligt EN 1263-2, och näten har certifikat
+            från fabrik enligt EN 1263-1.{' '}
+            <a href={AV_FALLRISK_URL} target="_blank" rel="noopener" className="text-orange-500 hover:text-orange-600 underline">Arbetsmiljöverket</a>{' '}
+            kräver att personal med särskild kunskap om skyddsnät har överinseende över monteringen.
+          </p>
+          <ul className="mt-6 space-y-2">
+            <li>
+              <Link href="/installation" className="text-orange-500 hover:text-orange-600 underline">
+                Så går installationen till
+              </Link>
+            </li>
+            <li>
+              <Link href="/aktuellt/industrinat-installerar-fallskyddsnat-i-tva-vattentorn-i-karlskrona" className="text-orange-500 hover:text-orange-600 underline">
+                Se hur vi monterade i två vattentorn i Karlskrona
+              </Link>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -244,6 +276,10 @@ export default function FallskyddsnatPage() {
                     {faq.answer.map((part, i) =>
                       typeof part === 'string' ? (
                         part
+                      ) : part.href.startsWith('http') ? (
+                        <a key={i} href={part.href} target="_blank" rel="noopener" className="text-orange-500 hover:text-orange-600 underline">
+                          {part.text}
+                        </a>
                       ) : (
                         <Link key={i} href={part.href} className="text-orange-500 hover:text-orange-600 underline">
                           {part.text}
@@ -285,10 +321,10 @@ export default function FallskyddsnatPage() {
                 <div>
                   <h3 className="text-xl font-semibold text-gray-900 mb-3">Certifiering enligt EN1263-1</h3>
                   <p>
-                    Alla våra fallskyddsnät är certifierade enligt europastandarden EN1263-1 och EN1263-2. 
+                    Alla våra fallskyddsnät har certifikat från fabrik enligt EN 1263-1. 
                     Detta innebär att näten är testade för att klara fall av 100 kg från 7 meters höjd. 
                     Certifieringen garanterar att nätet uppfyller de strikta säkerhetskrav som gäller 
-                    inom EU och Sverige.
+                    inom EU och Sverige. Monteringen gör vi enligt EN 1263-2.
                   </p>
                   <p className="mt-3">
                     EN1263-1 specificerar krav på material, hållfasthet och maskstorlek. EN1263-2 reglerar{' '}
