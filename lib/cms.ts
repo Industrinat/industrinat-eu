@@ -35,7 +35,16 @@ async function requestFields(page: string, locale: string, signal: AbortSignal):
   return body.fields
 }
 
+/**
+ * När senaste hämtningen för en sida startade (performance.now). Läses av
+ * pages/api/cms-refresh.ts. På globalThis: Next ger sidan och routen varsin
+ * kopia av den här filen.
+ */
+const shared = globalThis as unknown as { cmsLastRequest?: Map<string, number> }
+export const cmsLastRequest = (shared.cmsLastRequest ??= new Map())
+
 export async function getCmsFields(page: string, locale = 'sv'): Promise<CmsFields> {
+  cmsLastRequest.set(page, performance.now())
   // signal räcker inte: Next tar bort den när en sparad hämtning förnyas
   // (patch-fetch.js), och ett svar som aldrig kommer skulle då stoppa alla
   // senare förnyelser av sidan. Därför även en egen tidsgräns.
