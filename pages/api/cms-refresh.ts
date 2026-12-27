@@ -5,7 +5,8 @@
 // betyder alla sidor i PAGES.
 //
 //   200  { refreshed: true }   nästa besökare får den nya sidan
-//   202  { refreshed: false }  köad: sidan förnyas inom några sekunder
+//   202  { refreshed: false }  köad, eller inte klar inom 7 sekunder. Arbetet
+//                              fortsätter, och sidan byts när det är klart.
 //   503  { refreshed: false }  det gick inte, den gamla sidan ligger kvar
 //   400, 405, 413              fel innehåll, fel metod, för stort
 //
@@ -23,10 +24,15 @@ import { cmsLastRequest } from '@/lib/cms'
 export const config = { api: { bodyParser: { sizeLimit: '1kb' } } }
 
 /** Sidans namn i Flowen -> adress. Adresser tas aldrig från anropet. */
-const PAGES = new Map([['miljo', '/miljo']])
+const PAGES = new Map([
+  ['miljo', '/miljo'],
+  ['omoss', '/omoss'],
+])
 const LOCALE = 'sv'
 const ALL_PAGES = 'gemensamt'
 const MIN_INTERVAL_MS = 5000
+/** Flowen väntar 8 sekunder. Nya bilder kan ta längre tid än så att hämta. */
+const ANSWER_WITHIN_MS = 7000
 
 type Revalidate = (path: string) => Promise<void>
 type Result = 'refreshed' | 'queued' | 'failed'
@@ -92,7 +98,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (locale !== LOCALE || pages.length === 0) return res.status(400).json({ error: 'Bad request' })
 
   const revalidate: Revalidate = (path) => res.revalidate(path)
-  const results = await Promise.all(pages.map(([name, path]) => refresh(name, path, revalidate)))
+  const work = Promise.all(pages.map(([name, path]) => refresh(name, path, revalidate)))
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<Result[]>((resolve) => {
+    timer = setTimeout(() => resolve(['queued']), ANSWER_WITHIN_MS)
+  })
+  const results = await Promise.race([work, late])
+  clearTimeout(timer)
   const status = results.includes('failed') ? 503 : results.includes('queued') ? 202 : 200
   return res.status(status).json({ refreshed: status === 200 })
 }
