@@ -1,6 +1,6 @@
 // lib/cms.ts
 //
-// Texter från Flowen CMS. Används bara på servern, i sidor med
+// Texter och bilder från Flowen CMS. Används bara på servern, i sidor med
 // `export const revalidate = 60`. Sidans egna texter är alltid reserv.
 //
 //   const cms = await getCmsFields('miljo')
@@ -13,10 +13,13 @@
 //                        med de senast hämtade texterna, och försöker igen inom
 //                        en halv minut. Fånga alltså inte felet i sidan: då
 //                        sparas kodens text över den senast hämtade.
+//
+// Sidans bilder hämtas till sajtens egen disk innan fälten lämnas (lib/cms-image.ts).
+// Går en bild inte att hämta gäller samma sak: vid bygge används kodens bild, i
+// drift ligger den gamla sidan kvar.
 
-const CMS_URL = 'https://flowen.eu/api/public/cms'
-/** Publik nyckel: ger bara publicerat innehåll och är ingen hemlighet. */
-const CMS_KEY = 'cms_K9uuEiFN4HvPu8n6lF1plAeY'
+import { CMS_KEY, CMS_URL, fetchCmsImage, isCmsImageFile, savedCmsImage } from '@/lib/cms-image'
+
 const TIMEOUT_MS = 3000
 
 type Obj = Record<string, unknown>
@@ -57,17 +60,43 @@ export async function getCmsFields(page: string, locale = 'sv'): Promise<CmsFiel
       abort.abort(error)
     }, TIMEOUT_MS)
   })
+  let fields: CmsFields
   try {
-    return await Promise.race([requestFields(page, locale, abort.signal), timeout])
+    fields = await Promise.race([requestFields(page, locale, abort.signal), timeout])
   } catch (error) {
-    const message = `[cms] ${page}: ${error instanceof Error ? error.message : 'okänt fel'}`
-    const keepsSavedPage = process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build'
-    if (keepsSavedPage) throw new Error(message)
-    console.error(`${message}. Kodens text används.`)
+    keepSavedPageOr('Kodens text används.', page, error)
     return {}
   } finally {
     clearTimeout(timer)
   }
+  return withSavedImages(page, fields)
+}
+
+/** I drift: kastar, så att Next behåller den sparade sidan. Annars bara en rad i loggen. */
+function keepSavedPageOr(otherwise: string, where: string, error: unknown): void {
+  const message = `[cms] ${where}: ${error instanceof Error ? error.message : 'okänt fel'}`
+  const keepsSavedPage = process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build'
+  if (keepsSavedPage) throw new Error(message)
+  console.error(`${message}. ${otherwise}`)
+}
+
+/** Hämtar bilderna som inte redan är sparade. Tar högst 10 sekunder (lib/cms-image.ts). */
+async function withSavedImages(page: string, fields: CmsFields): Promise<CmsFields> {
+  const usable = { ...fields }
+  await Promise.all(
+    Object.keys(fields).map(async (key) => {
+      const image = imageOf(fields, key)
+      if (!image) return
+      try {
+        const files = [...image.desktop, ...(image.mobile ?? [])].map((copy) => copy.file)
+        await Promise.all(files.map(async (file) => (await savedCmsImage(file)) ?? (await fetchCmsImage(file))))
+      } catch (error) {
+        keepSavedPageOr('Kodens bild används.', `${page} ${key}`, error)
+        delete usable[key]
+      }
+    })
+  )
+  return usable
 }
 
 // ── Värden ──────────────────────────────────────────────────────────────────
@@ -143,4 +172,108 @@ export function cmsList<P extends string, T extends { id: string } & Record<P, u
     }
     return { ...row, ...texts }
   })
+}
+
+/** Bara adressen, utan mailto:. Tecken som betyder något i en länk godkänns inte. */
+export function cmsEmail(fields: CmsFields, key: string, fallback: string): string {
+  const text = textOf(valueOf(fields, key))?.trim() ?? ''
+  return /^[a-z0-9_+-]+(\.[a-z0-9_+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(text) ? text : fallback
+}
+
+// ── Formaterad text ─────────────────────────────────────────────────────────
+
+export type CmsSpan = { text: string; bold?: boolean; href?: string }
+/** Ett stycke, eller en punktlista med en rad per punkt. */
+export type CmsBlock = { type: 'paragraph'; spans: CmsSpan[] } | { type: 'list'; items: CmsSpan[][] }
+
+const contentOf = (node: unknown): unknown[] => (isObject(node) && Array.isArray(node.content) ? node.content : [])
+
+/** null när något är av fel sort. En otillåten länk blir vanlig text. */
+function spansOf(paragraph: unknown): CmsSpan[] | null {
+  if (!isObject(paragraph) || paragraph.type !== 'paragraph') return null
+  const spans: CmsSpan[] = []
+  for (const node of contentOf(paragraph)) {
+    if (!isObject(node) || node.type !== 'text' || typeof node.text !== 'string') return null
+    const span: CmsSpan = { text: node.text }
+    for (const mark of Array.isArray(node.marks) ? node.marks : []) {
+      if (!isObject(mark)) continue
+      if (mark.type === 'bold') span.bold = true
+      if (mark.type === 'link' && isObject(mark.attrs) && isSafeHref(mark.attrs.href)) span.href = mark.attrs.href
+    }
+    spans.push(span)
+  }
+  return spans
+}
+
+const hasText = (spans: CmsSpan[]) => spans.some((span) => !isBlank(span.text))
+
+function blocksOf(value: unknown): CmsBlock[] | null {
+  if (!isObject(value) || value.type !== 'doc' || !Array.isArray(value.content)) return null
+  const blocks: CmsBlock[] = []
+  for (const node of value.content) {
+    if (isObject(node) && node.type === 'bulletList') {
+      const items: CmsSpan[][] = []
+      for (const item of contentOf(node)) {
+        const lines = contentOf(item).map(spansOf)
+        if (!lines.every((line) => line !== null)) return null
+        // Flera stycken i samma punkt skrivs efter varandra.
+        items.push(lines.flatMap((line, i) => (i === 0 ? line : [{ text: ' ' }, ...line])))
+      }
+      if (items.some(hasText)) blocks.push({ type: 'list', items: items.filter(hasText) })
+      continue
+    }
+    const spans = spansOf(node)
+    if (!spans) return null
+    if (hasText(spans)) blocks.push({ type: 'paragraph', spans })
+  }
+  return blocks
+}
+
+/** Text med fetstil, länkar och punktlistor. Publicerad som tom ger en tom lista. */
+export function cmsRichText(fields: CmsFields, key: string, fallback: CmsBlock[]): CmsBlock[] {
+  return blocksOf(valueOf(fields, key)) ?? fallback
+}
+
+// ── Bilder ──────────────────────────────────────────────────────────────────
+
+type ImageCopy = { file: string; width: number; height: number }
+type ImageValue = { alt: string; desktop: ImageCopy[]; mobile?: ImageCopy[] }
+
+const isSize = (v: unknown) => Number.isInteger(v) && (v as number) > 0 && (v as number) <= 10_000
+
+const isCopies = (v: unknown): v is ImageCopy[] =>
+  Array.isArray(v) &&
+  v.length > 0 &&
+  v.length <= 10 &&
+  v.every((c) => isObject(c) && isCmsImageFile(c.file) && isSize(c.width) && isSize(c.height))
+
+/** Bildfältet, eller null när något filnamn eller mått är fel. Då hämtas inget. */
+function imageOf(fields: CmsFields, key: string): ImageValue | null {
+  const field = fields[key]
+  const value = isObject(field) && field.type === 'image' ? field.value : undefined
+  if (!isObject(value) || !isCopies(value.desktop)) return null
+  if (value.mobile !== undefined && !isCopies(value.mobile)) return null
+  return { alt: typeof value.alt === 'string' ? value.alt : '', desktop: value.desktop, mobile: value.mobile }
+}
+
+export type CmsSource = { src: string; srcSet: string; width: number; height: number }
+/** mobile saknas när datorns utsnitt ska användas på alla skärmar. */
+export type CmsImage = { alt: string; desktop: CmsSource; mobile?: CmsSource }
+
+function sourceOf(copies: ImageCopy[]): CmsSource {
+  const url = (copy: ImageCopy) => `/cms-bild/${copy.file}`
+  const [first] = copies
+  return {
+    src: url(first),
+    srcSet: copies.map((copy) => `${url(copy)} ${copy.width}w`).join(', '),
+    width: first.width,
+    height: first.height,
+  }
+}
+
+/** null: visa kodens egen bild. */
+export function cmsImage(fields: CmsFields, key: string): CmsImage | null {
+  const image = imageOf(fields, key)
+  if (!image) return null
+  return { alt: image.alt, desktop: sourceOf(image.desktop), mobile: image.mobile && sourceOf(image.mobile) }
 }
