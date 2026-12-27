@@ -174,6 +174,46 @@ export function cmsList<P extends string, T extends { id: string } & Record<P, u
   })
 }
 
+export type CmsRow<P extends string, O extends string = never> = { id: string } & Record<P, string> &
+  Record<O, string | null>
+
+/**
+ * Lista som kunden kan bygga ut. Flowens rader gäller, i Flowens ordning, och en
+ * tom lista ger inga rader: rita då inte avsnittet. Texterna i `parts` måste
+ * finnas. De i `optionalParts` är null när de är tomma: rita inget element.
+ * Saknas fältet, eller är någon rad felaktig, används kodens rader i stället för
+ * alla. En halv lista visas alltså aldrig.
+ */
+export function cmsRows<P extends string, O extends string = never>(
+  fields: CmsFields,
+  key: string,
+  parts: readonly P[],
+  optionalParts: readonly O[],
+  fallback: readonly CmsRow<P, O>[]
+): readonly CmsRow<P, O>[] {
+  const value = valueOf(fields, key)
+  if (!isObject(value) || !Array.isArray(value.items)) return fallback
+  const rows = new Map<string, CmsRow<P, O>>()
+  for (const item of value.items as unknown[]) {
+    if (!isObject(item) || typeof item.id !== 'string' || !isObject(item.values)) return fallback
+    const texts: Record<string, string | null> = {}
+    for (const part of parts) {
+      const text = textOf(item.values[part])
+      if (text === null || isBlank(text)) return fallback
+      texts[part] = text
+    }
+    for (const part of optionalParts) {
+      const raw = item.values[part]
+      const text = raw === undefined ? '' : textOf(raw)
+      if (text === null) return fallback
+      texts[part] = isBlank(text) ? null : text
+    }
+    if (rows.has(item.id)) return fallback
+    rows.set(item.id, { ...texts, id: item.id } as CmsRow<P, O>)
+  }
+  return [...rows.values()]
+}
+
 /** Bara adressen, utan mailto:. Tecken som betyder något i en länk godkänns inte. */
 export function cmsEmail(fields: CmsFields, key: string, fallback: string): string {
   const text = textOf(valueOf(fields, key))?.trim() ?? ''

@@ -27,6 +27,7 @@ export const config = { api: { bodyParser: { sizeLimit: '1kb' } } }
 const PAGES = new Map([
   ['miljo', '/miljo'],
   ['omoss', '/omoss'],
+  ['referenser', '/referenser'],
 ])
 const LOCALE = 'sv'
 const ALL_PAGES = 'gemensamt'
