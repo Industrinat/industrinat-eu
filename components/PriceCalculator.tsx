@@ -7,6 +7,7 @@ import PriceSummary from '@/components/PriceSummary';
 import { START_FEE, budgetPrice, volumeDiscount } from '@/lib/net-pricing';
 import { track } from '@/lib/analytics';
 import { appendQuoteDetails, fileNames, optionLabel } from '@/lib/quote-form';
+import { QuoteSubmit, showOnScreen, useQuoteSubmit } from '@/components/QuoteSubmit';
 
 interface Product {
   article: string;
@@ -38,6 +39,7 @@ export default function PriceCalculator({ products, startFee = START_FEE }: Pric
   const [gdprConsent, setGdprConsent] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const { send, sending, error } = useQuoteSubmit();
   
   const [wantInstallation, setWantInstallation] = useState(false);
   const [installationDetails, setInstallationDetails] = useState({
@@ -56,52 +58,40 @@ export default function PriceCalculator({ products, startFee = START_FEE }: Pric
   const discount = volumeDiscount(totalArea);
   const totalPrice = budgetPrice({ area: totalArea, pricePerSqm, discountRate: discount, startFee }).total;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   
-  try {
-    const formDataToSend = new FormData();
-    formDataToSend.append('name', formData.name);
-    formDataToSend.append('email', formData.email);
-    formDataToSend.append('phone', formData.phone || '');
-    formDataToSend.append('company', formData.company || '');
-    formDataToSend.append('product', product?.name || 'Fallskyddsnät');
-    formDataToSend.append('width', String(width));
-    formDataToSend.append('height', String(length));
-    formDataToSend.append('area', String(totalArea));
-    formDataToSend.append('price', String(totalPrice));
-    formDataToSend.append('installation', wantInstallation ? 'Ja' : 'Nej');
-    formDataToSend.append('message', installationDetails.additionalInfo || '');
-    formDataToSend.append('source', 'fallskydd-calculator');
-    appendQuoteDetails(formDataToSend, {
-      quantity: Math.max(1, quantity),
-      article: product?.article,
-      location: installationDetails.location,
-      environment: optionLabel(usageOptions, installationDetails.usage),
-      preInspection: installationDetails.wantPreInspection,
-      marketingConsent,
-      fileName: fileNames(files),
-    });
+  const formDataToSend = new FormData();
+  formDataToSend.append('name', formData.name);
+  formDataToSend.append('email', formData.email);
+  formDataToSend.append('phone', formData.phone || '');
+  formDataToSend.append('company', formData.company || '');
+  formDataToSend.append('product', product?.name || 'Fallskyddsnät');
+  formDataToSend.append('width', String(width));
+  formDataToSend.append('height', String(length));
+  formDataToSend.append('area', String(totalArea));
+  formDataToSend.append('price', String(totalPrice));
+  formDataToSend.append('installation', wantInstallation ? 'Ja' : 'Nej');
+  formDataToSend.append('message', installationDetails.additionalInfo || '');
+  formDataToSend.append('source', 'fallskydd-calculator');
+  appendQuoteDetails(formDataToSend, {
+    quantity: Math.max(1, quantity),
+    article: product?.article,
+    location: installationDetails.location,
+    environment: optionLabel(usageOptions, installationDetails.usage),
+    preInspection: installationDetails.wantPreInspection,
+    marketingConsent,
+    fileName: fileNames(files),
+  });
 
-    const response = await fetch('/api/quote', {
-      method: 'POST',
-      body: formDataToSend,
+  if (await send(e.currentTarget, formDataToSend)) {
+    track('form_submit_kalkylator', {
+      calculator: 'fallskydd',
+      product: product?.name || 'Fallskyddsnät',
+      area_sqm: totalArea,
+      budget_sek: totalPrice,
     });
-
-    if (response.ok) {
-      track('form_submit_kalkylator', {
-        calculator: 'fallskydd',
-        product: product?.name || 'Fallskyddsnät',
-        area_sqm: totalArea,
-        budget_sek: totalPrice,
-      });
-      setSubmitted(true);
-    } else {
-      alert('Kunde inte skicka förfrågan. Försök igen.');
-    }
-  } catch (error) {
-    console.error('Fel:', error);
-    alert('Något gick fel. Försök igen.');
+    setSubmitted(true);
   }
 };
 
@@ -339,9 +329,7 @@ export default function PriceCalculator({ products, startFee = START_FEE }: Pric
                 </label>
               </div>
 
-              <button type="submit" className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-lg">
-                Skicka
-              </button>
+              <QuoteSubmit sending={sending} error={error} />
 
               <p className="text-xs text-gray-500 text-center">
                 Dina uppgifter hanteras säkert och GDPR-kompatibelt.
@@ -350,7 +338,7 @@ export default function PriceCalculator({ products, startFee = START_FEE }: Pric
           )}
 
           {showForm && submitted && (
-            <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+            <div ref={showOnScreen} role="status" className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4 text-center">
               <div className="text-green-600 text-2xl mb-2">✓</div>
               <p className="font-medium text-gray-900">Tack! Vi återkommer inom kort.</p>
               <button onClick={() => { setSubmitted(false); setShowForm(false); setGdprConsent(false); setMarketingConsent(false); }} className="text-sm text-orange-500 hover:text-orange-600 mt-2">
