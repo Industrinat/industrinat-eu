@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createSenderLimit, findSuspiciousContent, hasOddUserAgent, sendInquiryMail, SUSPECT_PREFIX } from '@/lib/inquiry';
 
 // Rubrikerna ska stämma med respektive kalkylator på skärmen.
 type CalculatorLabels = {
@@ -31,41 +32,105 @@ const INSTALLATION_TYPES = new Map([
 
 const QUOTE_ONLY_PRICE = 'Offert krävs';
 
+// Högre än för kontaktformuläret: en kund kan räkna på flera nät i rad.
+const takeSlot = createSenderLimit(10);
+
+/** Formulären skickar bara text. Större än så är inte en förfrågan. */
+const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_FIELD = 500;
+const MAX_MESSAGE = 20_000;
+/** Snabbare än så hinner ingen fylla i formuläret. */
+const MIN_ELAPSED_MS = 3000;
+
+// Väl tilltaget: bara det som är orimligt nekas, och då ser kunden varför.
+const MAX_SIDE_M = 5000;
+const MAX_QUANTITY = 10_000;
+const MAX_AREA_SQM = 500_000;
+
+const isWithin = (value: string, max: number) => Number(value) > 0 && Number(value) <= max;
+const isEmail = (value: string) => /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(value);
+
+const refuse = (error: string, status = 400) => NextResponse.json({ error }, { status });
+
 export async function POST(request: NextRequest) {
   try {
+    if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) {
+      return refuse('Förfrågan är för stor. Korta texten och försök igen.', 413);
+    }
     const formData = await request.formData();
-    
-    const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
-    const phone = formData.get('phone') as string;
-    const product = formData.get('product') as string;
-    const width = formData.get('width') as string;
-    const height = formData.get('height') as string;
-    const area = formData.get('area') as string;
-    const price = formData.get('price') as string;
-    const installation = formData.get('installation') as string;
-    const message = formData.get('message') as string;
-    const company = formData.get('company') as string | null;
-    const source = formData.get('source') as string | null;
-    const installationType = formData.get('installationType') as string | null;
-    const quantity = formData.get('quantity') as string | null;
-    const article = formData.get('article') as string | null;
-    const category = formData.get('category') as string | null;
-    const location = formData.get('location') as string | null;
-    const environment = formData.get('environment') as string | null;
-    const fallHeight = formData.get('fallHeight') as string | null;
-    const objectWeight = formData.get('objectWeight') as string | null;
-    const doubleNet = formData.get('doubleNet') as string | null;
-    const preInspection = formData.get('preInspection') as string | null;
-    const marketingConsent = formData.get('marketingConsent') as string | null;
-    const fileName = formData.get('fileName') as string | null;
-
     const ip = request.headers.get('x-forwarded-for') || 'unknown';
 
-    const calculator = CALCULATORS.get(source ?? '');
+    if (formData.get('website')) {
+      console.log('🚫 Dolt fält ifyllt, stoppad. IP:', ip);
+      return NextResponse.json({ success: true });
+    }
+
+    // Misstänkta förfrågningar skickas markerade i stället för att slängas.
+    const suspectReasons: string[] = [];
+
+    const read = (key: string, max: number) => {
+      const value = formData.get(key);
+      if (typeof value !== 'string') return '';
+      if (value.length <= max) return value.trim();
+      suspectReasons.push(`Ovanligt lång text i fältet ${key}, avkortad i mejlet`);
+      return `${value.slice(0, max).trim()}… (avkortat)`;
+    };
+    // Radbrytningar tas bort, så att ett fält inte kan se ut som flera rader i mejlet.
+    const field = (key: string) => read(key, MAX_FIELD).replace(/\s+/g, ' ');
+
+    const name = field('name');
+    const email = field('email');
+    const phone = field('phone');
+    const product = field('product');
+    const width = field('width');
+    const height = field('height');
+    const area = field('area');
+    const price = field('price');
+    const installation = field('installation');
+    const message = read('message', MAX_MESSAGE);
+    const company = field('company');
+    const source = field('source');
+    const installationType = field('installationType');
+    const quantity = field('quantity');
+    const article = field('article');
+    const category = field('category');
+    const location = field('location');
+    const environment = field('environment');
+    const fallHeight = field('fallHeight');
+    const objectWeight = field('objectWeight');
+    const doubleNet = field('doubleNet');
+    const preInspection = field('preInspection');
+    const marketingConsent = field('marketingConsent');
+    const fileName = field('fileName');
+    const elapsedMs = field('elapsedMs');
+
+    const calculator = CALCULATORS.get(source);
     const isFinmaskigt = source === 'finmaskigt-calculator';
     // Rullar säljs styckvis och skickas med yta '-'.
     const isRoll = area === '-';
+
+    // Finmaskigt har inget företagsfält.
+    if (!name || !email || (!company && !isFinmaskigt)) {
+      return refuse(isFinmaskigt ? 'Fyll i namn och e-post.' : 'Fyll i namn, företag och e-post.');
+    }
+    if (!isEmail(email)) return refuse('Kontrollera e-postadressen.');
+
+    const quantityOk = quantity === '' || isWithin(quantity, MAX_QUANTITY);
+    const sizeOk =
+      isRoll ||
+      (isWithin(width, MAX_SIDE_M) &&
+        isWithin(height, MAX_SIDE_M) &&
+        Number(width) * Number(height) * Number(quantity || 1) <= MAX_AREA_SQM);
+    if (!quantityOk || !sizeOk) return refuse('Måtten eller antalet ser inte rätt ut. Kontrollera dem och försök igen.');
+
+    for (const [label, value] of [['namnet', name], ['företaget', company], ['e-posten', email], ['orten', location], ['meddelandet', message]]) {
+      const hit = findSuspiciousContent(value);
+      if (hit) suspectReasons.push(`Spärrord i ${label}: ${hit}`);
+    }
+    if (elapsedMs === '') suspectReasons.push('Inte skickat från formuläret på sajten');
+    else if (!(Number(elapsedMs) >= MIN_ELAPSED_MS)) suspectReasons.push('Skickat på under 3 sekunder');
+    if (!calculator) suspectReasons.push('Okänd kalkylator');
+    if (hasOddUserAgent(request.headers)) suspectReasons.push('Saknar eller har för kort User-Agent');
 
     const row = (label: string | undefined, value: string | null) => (label && value ? `${label}: ${value}` : null);
     const section = (rows: (string | null)[], heading?: string) => {
@@ -97,6 +162,7 @@ export async function POST(request: NextRequest) {
         ];
 
     const content = [
+      suspectReasons.length > 0 ? `Orsak till markeringen: ${suspectReasons.join('; ')}` : null,
       calculator ? `Offertförfrågan från priskalkylator: ${calculator.name}` : 'Offertförfrågan från priskalkylator',
       section([`Namn: ${name}`, row('Företag', company), `E-post: ${email}`, `Telefon: ${phone || '-'}`], 'Kontaktuppgifter:'),
       section([
@@ -130,53 +196,24 @@ export async function POST(request: NextRequest) {
       .filter((part): part is string => part !== null)
       .join('\n\n');
     
-    console.log('📧 Offertförfrågan från IP:', ip);
-    console.log('✅ Giltig förfrågan:', { name, email, product });
-
-    // Hämta access token
-    const tokenResponse = await fetch(`https://login.microsoftonline.com/${process.env.TENANT_ID}/oauth2/v2.0/token`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: process.env.CLIENT_ID!,
-        client_secret: process.env.CLIENT_SECRET!,
-        scope: 'https://graph.microsoft.com/.default',
-        grant_type: 'client_credentials'
-      })
-    });
-
-    const tokenData = await tokenResponse.json();
-
-    if (!tokenResponse.ok) {
-      throw new Error('Kunde inte hämta access token');
+    const releaseSlot = takeSlot(request.headers);
+    if (!releaseSlot) {
+      console.log('⚠️ Gränsen per avsändare nådd för IP:', ip);
+      return refuse('För många förfrågningar. Försök igen senare.', 429);
     }
 
-    // Skicka mejl
-    const emailResponse = await fetch(`https://graph.microsoft.com/v1.0/users/${process.env.MAIL_FROM}/sendMail`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${tokenData.access_token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        message: {
-          subject: `Offertförfrågan: ${product} - ${name}${company ? ` (${company})` : ''}`,
-          body: {
-            contentType: 'Text',
-            content,
-          },
-          toRecipients: [{
-            emailAddress: { address: process.env.MAIL_TO || 'info@industrinat.se' }
-          }],
-          replyTo: [{
-            emailAddress: { address: email, name: name }
-          }]
-        }
-      })
-    });
+    console.log('📧 Offertförfrågan från IP:', ip);
+    console.log(suspectReasons.length > 0 ? '⚠️ Misstänkt skräp:' : '✅ Giltig förfrågan:', { name, email, product, suspectReasons });
 
-    if (!emailResponse.ok) {
-      throw new Error('Kunde inte skicka e-post');
+    try {
+      await sendInquiryMail({
+        subject: `${suspectReasons.length > 0 ? SUSPECT_PREFIX : ''}Offertförfrågan: ${product} - ${name}${company ? ` (${company})` : ''}`,
+        text: content,
+        replyTo: { address: email, name },
+      });
+    } catch (error) {
+      releaseSlot();
+      throw error;
     }
 
     return NextResponse.json({ success: true });
