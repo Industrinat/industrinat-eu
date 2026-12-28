@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { QuoteHoneypot, QuoteSubmitError, showOnScreen, useQuoteSubmit } from '@/components/QuoteSubmit';
 import { formatSek } from '@/lib/net-pricing';
 import { track } from '@/lib/analytics';
 
@@ -128,8 +129,8 @@ export default function PriceCalculatorFinmaskigt() {
   const [message, setMessage] = useState<string>('');
   const [contactInfo, setContactInfo] = useState({ name: '', email: '', phone: '' });
   const [file, setFile] = useState<File | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [submitted, setSubmitted] = useState(false);
+  const { send, sending, error } = useQuoteSubmit();
 
   const selectedProductData = customProducts.find(p => p.id === selectedProduct);
   
@@ -144,13 +145,10 @@ export default function PriceCalculatorFinmaskigt() {
   const totalPrice = Math.max(netPrice, minOrder);
   const belowMinimum = netPrice > 0 && netPrice < minOrder;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedProductData || area <= 0) return;
     
-    setIsSubmitting(true);
-    setSubmitStatus('idle');
-
     const formData = new FormData();
     formData.append('product', selectedProductData.name);
     formData.append('width', width);
@@ -168,34 +166,21 @@ export default function PriceCalculatorFinmaskigt() {
       formData.append('fileName', file.name);
     }
 
-    try {
-      const response = await fetch('/api/quote', {
-        method: 'POST',
-        body: formData,
+    if (await send(e.currentTarget, formData)) {
+      track('form_submit_kalkylator', {
+        calculator: 'finmaskigt',
+        product: selectedProductData.name,
+        area_sqm: Number(area.toFixed(1)),
+        budget_sek: Math.round(totalPrice),
       });
-
-      if (response.ok) {
-        track('form_submit_kalkylator', {
-          calculator: 'finmaskigt',
-          product: selectedProductData.name,
-          area_sqm: Number(area.toFixed(1)),
-          budget_sek: Math.round(totalPrice),
-        });
-        setSubmitStatus('success');
-        setSelectedProduct('');
-        setWidth('');
-        setHeight('');
-        setInstallationType('');
-        setMessage('');
-        setContactInfo({ name: '', email: '', phone: '' });
-        setFile(null);
-      } else {
-        setSubmitStatus('error');
-      }
-    } catch {
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
+      setSubmitted(true);
+      setSelectedProduct('');
+      setWidth('');
+      setHeight('');
+      setInstallationType('');
+      setMessage('');
+      setContactInfo({ name: '', email: '', phone: '' });
+      setFile(null);
     }
   };
 
@@ -221,7 +206,7 @@ export default function PriceCalculatorFinmaskigt() {
                 name="product"
                 value={product.id}
                 checked={selectedProduct === product.id}
-                onChange={(e) => setSelectedProduct(e.target.value)}
+                onChange={(e) => { setSelectedProduct(e.target.value); setSubmitted(false); }}
                 className="sr-only"
               />
               <div className="flex justify-between items-start mb-2">
@@ -386,25 +371,23 @@ export default function PriceCalculatorFinmaskigt() {
               </div>
             </div>
 
+            <QuoteHoneypot />
+            <QuoteSubmitError message={error} />
+
             <button
               type="submit"
-              disabled={isSubmitting || area <= 0}
+              disabled={sending || area <= 0}
               className="w-full bg-orange-500 text-white py-3 px-6 rounded-lg font-semibold hover:bg-orange-600 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? 'Skickar...' : 'Skicka offertförfrågan'}
+              {sending ? 'Skickar...' : 'Skicka offertförfrågan'}
             </button>
-
-            {submitStatus === 'success' && (
-              <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
-                Tack! Vi återkommer inom 24 timmar med en offert.
-              </div>
-            )}
-            {submitStatus === 'error' && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-                Något gick fel. Vänligen försök igen eller ring oss.
-              </div>
-            )}
           </form>
+        )}
+
+        {submitted && (
+          <div ref={showOnScreen} role="status" className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
+            Tack! Vi återkommer inom 24 timmar med en offert.
+          </div>
         )}
       </div>
 

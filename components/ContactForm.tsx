@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Send, CheckCircle, AlertCircle } from 'lucide-react';
 import { track } from '@/lib/analytics';
+import { showOnScreen } from '@/components/QuoteSubmit';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -31,10 +32,12 @@ export default function ContactForm() {
         body: JSON.stringify({ ...formData, startTime }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.error || 'Något gick fel');
+        // Serverns egen text bara när kunden kan göra något åt felet.
+        const data = response.status < 500 ? await response.json().catch(() => null) : null;
+        setErrorMessage(data?.error ?? 'Förfrågan kunde inte skickas. Försök igen');
+        setStatus('error');
+        return;
       }
 
       track('form_submit_contact');
@@ -49,9 +52,9 @@ export default function ContactForm() {
         message: '',
         website: '',
       });
-    } catch (error) {
+    } catch {
+      setErrorMessage('Förfrågan kunde inte skickas. Kontrollera uppkopplingen och försök igen');
       setStatus('error');
-      setErrorMessage(error instanceof Error ? error.message : 'Kunde inte skicka meddelandet');
     }
   };
 
@@ -61,7 +64,7 @@ export default function ContactForm() {
 
   if (status === 'success') {
     return (
-      <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm text-center">
+      <div ref={showOnScreen} role="status" className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm text-center">
         <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
         <h3 className="text-2xl font-bold text-gray-900 mb-2">Tack för din förfrågan!</h3>
         <p className="text-gray-600 mb-6">Vi återkommer till dig inom 24 timmar.</p>
@@ -83,9 +86,15 @@ export default function ContactForm() {
       </div>
 
       {status === 'error' && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
+        <div ref={showOnScreen} role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <p className="text-red-700">{errorMessage}</p>
+          <p className="text-red-700">
+            {errorMessage.replace(/\.$/, '')}. Du kan också ringa oss på{' '}
+            <a href="tel:+46317884512" data-tel-location="kontakt" className="font-semibold underline">
+              031-788 45 12
+            </a>
+            .
+          </p>
         </div>
       )}
 
