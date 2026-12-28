@@ -202,22 +202,22 @@ export default async function ReferenserPage() {
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {projectRows.map((project) => (
-                <div key={project.id} className="bg-gray-50 rounded-lg p-6 hover:shadow-lg transition-shadow">
+                <div key={project.id} className="bg-gray-50 rounded-lg p-6 hover:shadow-lg transition-shadow wrap-anywhere">
                   <div className="flex items-start justify-between mb-4">
-                    <Building2 className="w-10 h-10 text-orange-500" />
+                    <Building2 className="w-10 h-10 shrink-0 text-orange-500" />
                     <span className="text-xs font-medium text-gray-500 bg-gray-200 px-2 py-1 rounded">
                       {project.typ}
                     </span>
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 mb-2">{project.rubrik}</h3>
                   <p className="text-gray-600 mb-4">{project.text}</p>
-                  <div className="flex items-center gap-4 text-sm text-gray-500">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500">
                     <div className="flex items-center gap-1">
-                      <MapPin className="w-4 h-4" />
+                      <MapPin className="w-4 h-4 shrink-0" />
                       {project.ort}
                     </div>
                     <div className="flex items-center gap-1">
-                      <Ruler className="w-4 h-4" />
+                      <Ruler className="w-4 h-4 shrink-0" />
                       {project.storlek}
                     </div>
                   </div>
@@ -237,7 +237,7 @@ export default async function ReferenserPage() {
             </h2>
             <div className="grid md:grid-cols-3 gap-8">
               {testimonialRows.map((testimonial) => (
-                <div key={testimonial.id} className="bg-white rounded-lg p-6 shadow-sm">
+                <div key={testimonial.id} className="bg-white rounded-lg p-6 shadow-sm wrap-anywhere">
                   <Quote className="w-8 h-8 text-orange-500 mb-4" />
                   <p className="text-gray-700 mb-6 italic">
                     "{testimonial.citat}"
