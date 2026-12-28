@@ -3,11 +3,20 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+# En deploy åt gången. Den som pågår avbryts aldrig. En väntar, och kommer det en
+# till tar den över platsen: den äldre blir grå ("Cancelled") på GitHub.
+concurrency:
+  group: deploy-industrinat
+  cancel-in-progress: false
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Alltid det senaste på main när körningen startar, även när någon kör
+          # om en äldre körning. Utan raden hämtas den gamla koden.
+          ref: refs/heads/main
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
