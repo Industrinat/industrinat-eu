@@ -8,15 +8,15 @@
 //
 // Så hanteras fel i getCmsFields:
 //   404                  avstängt i Flowen: inga fält, sidan visar kodens text.
-//   annat fel vid bygge  inga fält, sidan byggs med kodens text.
+//   annat fel vid bygge  kastar. Bygget stoppas och inget nytt läggs ut.
 //   annat fel i drift    kastar. Next behåller då den sida som redan är sparad,
 //                        med de senast hämtade texterna, och försöker igen inom
 //                        en halv minut. Fånga alltså inte felet i sidan: då
 //                        sparas kodens text över den senast hämtade.
 //
 // Sidans bilder hämtas till sajtens egen disk innan fälten lämnas (lib/cms-image.ts).
-// Går en bild inte att hämta gäller samma sak: vid bygge används kodens bild, i
-// drift ligger den gamla sidan kvar.
+// Går en bild inte att hämta gäller samma sak: bygget stoppas, i drift ligger den
+// gamla sidan kvar. Bara i utveckling (next dev) används kodens text och bild.
 
 import { CMS_KEY, CMS_URL, fetchCmsImage, isCmsImageFile, savedCmsImage } from '@/lib/cms-image'
 
@@ -72,11 +72,13 @@ export async function getCmsFields(page: string, locale = 'sv'): Promise<CmsFiel
   return withSavedImages(page, fields)
 }
 
-/** I drift: kastar, så att Next behåller den sparade sidan. Annars bara en rad i loggen. */
+/** Kastar vid bygge och i drift, se överst i filen. I utveckling bara en rad i loggen. */
 function keepSavedPageOr(otherwise: string, where: string, error: unknown): void {
   const message = `[cms] ${where}: ${error instanceof Error ? error.message : 'okänt fel'}`
-  const keepsSavedPage = process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build'
-  if (keepsSavedPage) throw new Error(message)
+  if (process.env.NEXT_PHASE === 'phase-production-build') {
+    throw new Error(`${message}. Bygget stoppas: Flowen måste svara när sajten byggs.`)
+  }
+  if (process.env.NODE_ENV === 'production') throw new Error(message)
   console.error(`${message}. ${otherwise}`)
 }
 
